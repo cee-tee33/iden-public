@@ -70,4 +70,6 @@ public redistribution — see below).
 
 ## License
 
-See [`LICENSE`](LICENSE).
+This repository's original written content is licensed under
+[Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE) — see
+[`LICENSE`](LICENSE) for the scope of what that does and doesn't cover.

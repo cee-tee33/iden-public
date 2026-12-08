@@ -1,75 +1,104 @@
-# iDEN Protocol Notes
+# iDEN network emulation: research notes
 
-Documentation of an independent research effort to reverse-engineer **iDEN**, the proprietary
-Motorola cellular/push-to-talk technology used by Nextel and other carriers' handsets (such as
-the Motorola i576) before the iDEN network was shut down. The goal is to understand — and,
-eventually, reproduce with a software-defined radio (SDR) — how the iDEN air interface and its
-off-network "MOTOtalk" direct-mode walkie-talkie feature actually work at the protocol level.
+## In my own words (tl;dr)
 
-## Why this exists
+Hey how's it going. I've been trying to learn more about the iDEN protocol so we can emulate an iDEN network for fun - think something similar to Osmocom or 1xBTS. This project started in 2017-2018 by means of documentation (patents, technical workbooks, system manuals) and software collection (firmware, RSS), and was picked back up ~mid-2026 when I started playing with LLMs/agentic coding. Many of these files are now [lost media](docs/files.md).
 
-iDEN networks were shut down years ago (Nextel's US network in 2013; most international iDEN
-carriers followed). The phones, however, still exist in large numbers, and Motorola never
-published the air-interface specification. Once a network standard like this goes dark, the
-protocol knowledge behind it tends to disappear with the engineers who built it and the
-companies that owned it — nobody else preserves the primary-source specs, and public
-documentation was never released for the SMR/CAI physical layer these devices spoke.
+I believe that I've gone as far as I can at this point - what I think I need to move the project forward are some high quality IQ recordings of a busy iDEN network. In the USA, my research shows there are two iDEN networks left, the UTA (Utah Transit Authority) in Utah and ConEd (Consolidated Edison) in NY/NYC - requirements available in the [Help Wanted doc](HELP_WANTED.md). Something else which would help even more would be if anyone had an R2660D with the iDEN option enabled, that unit can pretty much emulate a barebones iDEN network (Registration, Interconnect, Dispatch) to test a handset. I'm in the Chicago area and happy to travel to use one.
 
-This project treats that as worth preventing. The intent is **historical preservation and
-research**: documenting how iDEN worked, using publicly available hardware, public patents,
-public Motorola open-source releases, and independent radio-frequency (RF) analysis of a
-personally-owned handset — in the spirit of amateur-radio and SDR reverse-engineering projects
-that have done the same for other retired standards (e.g. GSM, POCSAG, various trunked-radio
-systems). It is not an attempt to interfere with, clone, or attack any live commercial network —
-iDEN is a dead standard, and any over-the-air testing here has been done at minimal power in a
-controlled setting against personally-owned hardware.
+Please feel free to contribute to this project. To reach me regarding this project, open a GitHub issue or email ceetee12345 at proton dot me.
 
-## What's being researched
+***
 
-Two parallel questions:
+**The goal of this project is an open, software-defined iDEN network**: an SDR-based base station
+plus a software core that real, unmodified Motorola iDEN handsets will camp on, register with, and
+use for calls and push-to-talk.
 
-- **The network air interface.** How does an iDEN handset talk to a cell tower? What does the
-  broadcast control channel look like, and what would it take for a from-scratch SDR transmitter
-  to get a real handset to recognize it as a valid signal and register?
-- **MOTOtalk (off-network direct mode).** Independent of any network, iDEN handsets can talk
-  directly to each other in a walkie-talkie-style mode over the 900 MHz ISM band. What does that
-  protocol look like on the air, and can it be understood and reproduced independently?
+It's the iDEN counterpart of what **[Osmocom](https://osmocom.org/)** did for GSM and UMTS, and
+what **1xBTS** did for CDMA: take a closed, operator-only cellular standard, reverse-engineer its
+air interface, and rebuild the network side in open software so the phones can be used and studied
+again.
 
-Both questions are being pursued through a combination of RF capture and analysis (with a
-LimeSDR), and study of publicly available Motorola documentation — including patents and
-Motorola's own open-source (GPL/LGPL) code releases for related devices, which incidentally
-confirm and corroborate several independently-derived findings.
+iDEN was Motorola's proprietary cellular and push-to-talk system, best known as the Nextel network
+(Motorola i-series handsets such as the i576). The primary networks are gone (Nextel's US network closed in
+2013), but the handsets survive in large numbers. Motorola never published the air-interface
+specification, so nobody can bring one back without first working out how it operates.
+
+> ### 🙋 Can you help?
+> The protocol work is mostly done. What's missing is a **recording of a busy iDEN control
+> channel**: receive-only, a few minutes, any SDR. See **[`HELP_WANTED.md`](HELP_WANTED.md)**.
+
+## What an emulated iDEN network involves
+
+Like Osmocom's split between base station and core, the work divides into a radio side and a
+network side:
+
+| Part | What it does | State |
+|---|---|---|
+| **Synthetic base station (SDR)** | Broadcasts a control channel a handset accepts, then runs traffic channels | **In progress.** The current critical path. |
+| **Registration / authentication** | Answers a camped handset's location update and authentication | Defined, waiting on the above |
+| **Dispatch core** | Push-to-talk: private and group calls, call alert, availability | Defined, waiting on the above |
+| **Interconnect core** | Phone calls: setup, hold, caller ID, forwarding | Defined, waiting on the above |
+| **Provisioning** | Pushes IDs, talkgroups, and settings to handsets over the air | Defined, waiting on the above |
+
+Every network service needs a handset to **camp first**. So the immediate milestone is a handset
+going from `Please Wait — Connecting` to **`Ready`** on a synthesized cell. The full map is in
+[`docs/NETWORK_ARCHITECTURE.md`](docs/NETWORK_ARCHITECTURE.md).
+
+A second, parallel track covers **MOTOtalk**, the handsets' off-network walkie-talkie mode in the
+900 MHz ISM band. A synthesized MOTOtalk call already rings a real handset.
+
+## Where things stand
+
+The physical layer, framing, error-correction coding, and broadcast message structure have been
+reverse-engineered and checked against real signals and Motorola firmware. A synthesized downlink
+has produced a genuine physical-layer lock on a real handset, but not yet a camp. The remaining
+gap is a handful of physical-layer values that only exist on the air, which is why a real
+recording is needed. Details are in [`STATUS.md`](STATUS.md).
 
 ## What's in this repository
 
-This repository is **documentation only** — no source code, no firmware, no captured radio
-data, and no vendor software. It exists to make the *findings* of this research accessible and
-readable, separate from the private working repository where the actual RF captures,
-firmware images, analysis code, and day-to-day lab notes live (none of which are appropriate for
-public redistribution — see below).
+This repository is **documentation**: the findings, written up so others can build on them. The
+working repository holds RF recordings, firmware, analysis code, and lab notes, none of which can
+be redistributed (see below).
 
-| File | What it is |
+| File | Contents |
 |---|---|
-| [`STATUS.md`](STATUS.md) | Current state of the research — what's understood, what's still unresolved, what's next. |
-| [`docs/TECHNICAL_SPECS.md`](docs/TECHNICAL_SPECS.md) | A written summary of the iDEN and MOTOtalk air-interface findings to date. |
+| [`STATUS.md`](STATUS.md) | Where the project stands, what's blocked, and what's next |
+| [`HELP_WANTED.md`](HELP_WANTED.md) | **What we need**: the recording request, equipment, documents |
+| [`docs/files.md`](docs/files.md) | The source files the project works from (firmware, software, documentation), from a personal collection and public sources, with size and MD5. The files themselves aren't distributed. |
+| [`docs/TECHNICAL_SPECS.md`](docs/TECHNICAL_SPECS.md) | Overview and key numbers, linking to the detailed documents |
+| [`docs/NETWORK_ARCHITECTURE.md`](docs/NETWORK_ARCHITECTURE.md) | The iDEN network end to end, and what an emulator has to provide |
+| [`docs/AIR_INTERFACE.md`](docs/AIR_INTERFACE.md) | Band plan, modulation, slot structure, colour code, coding |
+| [`docs/CONTROL_CHANNEL.md`](docs/CONTROL_CHANNEL.md) | Camping, registration, the system-information broadcast |
+| [`docs/MOTOTALK.md`](docs/MOTOTALK.md) | The off-network direct mode |
+| [`docs/HANDSET.md`](docs/HANDSET.md) | The i576's processors and firmware layout |
+| [`docs/METHODS.md`](docs/METHODS.md) | How things were measured, and lessons learned |
+| [`docs/OPEN_QUESTIONS.md`](docs/OPEN_QUESTIONS.md) | Everything still unknown, and what would answer it |
+| [`docs/SOURCES.md`](docs/SOURCES.md) | Patents, Motorola's open-source releases, prior work |
 
-### What this repo is not
+### What this repository is not
 
-- **Not a how-to for operating or reprogramming the hardware.** Where the technical notes touch
-  on the phones' diagnostic/service interfaces, they describe *what exists*, not step-by-step
-  operating instructions.
-- **Not a redistribution of Motorola material.** No firmware, no proprietary manuals, no
-  vendor software, and no verbatim excerpts from Motorola's technical documentation are included.
-  Findings derived from those sources are described independently, in this project's own words.
-  Motorola's own *published, open-source* code releases are cited directly, since Motorola
-  released them publicly.
-- **Not affiliated with Motorola.** "iDEN," "MOTOtalk," and related names are used solely to
-  identify and describe the technology being documented (nominative use). This project is
-  independent research, not endorsed by, sponsored by, or affiliated with Motorola Solutions,
-  Motorola Mobility, Nextel, or any successor entity.
+- **Not a redistribution of Motorola material.** No firmware, no proprietary manuals, no vendor
+  software, and no verbatim excerpts from Motorola documentation or patent claims. Findings are
+  described in this project's own words. Motorola's *published open-source* releases and patents
+  are cited directly.
+- **Not a how-to for the handset's service interfaces.** Diagnostic and provisioning interfaces are
+  described by what they are, not by how to operate them.
+- **No RF recordings.** They can identify real devices and networks.
+- **Not affiliated with Motorola.** "iDEN", "MOTOtalk", "Motorola", and "Nextel" are used only to
+  identify the technology (nominative use). This is independent research, not endorsed by,
+  sponsored by, or affiliated with Motorola Solutions, Motorola Mobility, Nextel, or any successor.
+
+### Ground rules for radio work
+
+All transmitting is done in licensed SMR or ISM spectrum, at minimum power, near-field or into a
+shielded enclosure or dummy load, against personally owned handsets, with explicit authorization
+for each session. The aim is a **private, self-contained** network for retired hardware, not
+interaction with any live commercial network.
 
 ## License
 
 This repository's original written content is licensed under
-[Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE) — see
-[`LICENSE`](LICENSE) for the scope of what that does and doesn't cover.
+[Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE). See
+[`LICENSE`](LICENSE) for exactly what that does and doesn't cover.

@@ -1,0 +1,23 @@
+name: Correction or new information
+description: Something in the docs is wrong, or you can answer an open question.
+title: "[Correction] "
+labels: ["documentation"]
+body:
+  - type: input
+    id: where
+    attributes:
+      label: Which document or section?
+      placeholder: e.g. docs/AIR_INTERFACE.md, slot map
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What's wrong or missing, and what should it say?
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: Source
+      description: A public source (patent, FCC filing, standard, write-up) or how you know (e.g. first-hand experience). Please don't paste from proprietary manuals.

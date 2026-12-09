@@ -99,6 +99,22 @@ interaction with any live commercial network.
 
 ## License
 
-This repository's original written content is licensed under
-[Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE). See
-[`LICENSE`](LICENSE) for exactly what that does and doesn't cover.
+Copyright (c) the iden-notes contributors.
+
+This repository's original written content (its documentation, prose, and analysis) is licensed
+under [Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)](LICENSE). In short,
+you may share and adapt it for any purpose, as long as you credit the iden-notes contributors,
+link to the license, say if you made changes, and release your adaptations under the same license.
+The full legal text is in [`LICENSE`](LICENSE); there is also a
+[human-readable summary](https://creativecommons.org/licenses/by-sa/4.0/).
+
+The license covers only this repository's own original content. It does **not** apply to, and
+grants no rights in:
+
+- Any Motorola-owned material referenced or described here (patents, technical manuals,
+  trademarks, or other Motorola intellectual property), which remains the property of its owner
+  and is not redistributed here.
+- The files listed in [docs/files.md](docs/files.md), which are not distributed and remain the
+  property of their respective owners.
+- The names "iDEN," "MOTOtalk," "Motorola," "Nextel," and related trademarks, which are used only
+  to identify and describe the technology being documented (nominative use).

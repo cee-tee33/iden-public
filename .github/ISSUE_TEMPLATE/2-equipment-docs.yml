@@ -1,0 +1,28 @@
+name: I have equipment or documentation
+description: Leads on base-site equipment, site-controller loads, or iDEN documentation.
+title: "[Lead] "
+labels: ["lead"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Describe what you have or where it might be found. Please **don't upload** firmware, software, or copyrighted manuals here; we'll follow up privately.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What is it?
+      options:
+        - Base-site / test equipment (e.g. R2660D)
+        - Site-controller or network software load
+        - Documentation or specification
+        - Handset or accessory
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Details
+      description: Model, part number, version, condition, and anything else you know.
+    validations:
+      required: true

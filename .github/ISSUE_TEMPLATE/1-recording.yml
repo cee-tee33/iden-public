@@ -1,0 +1,42 @@
+name: I have a recording
+description: Offer an RF recording of an iDEN control channel or MOTOtalk (see HELP_WANTED.md).
+title: "[Recording] "
+labels: ["recording"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you! Please **don't attach the recording** (or any IQ file) here. This repository doesn't host RF data. Describe what you have and we'll arrange a private transfer.
+
+        See [HELP_WANTED.md](https://github.com/cee-tee33/iden-notes/blob/main/HELP_WANTED.md) for what's most useful. Don't transmit, and don't record or decode voice traffic.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of recording?
+      options:
+        - iDEN control channel (busy)
+        - iDEN control channel (idle)
+        - MOTOtalk
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: setup
+    attributes:
+      label: Recording details
+      description: Whatever you know. Partial answers are fine.
+      value: |
+        - SDR model:
+        - Centre/LO frequency (and channel frequency if different):
+        - Sample rate, sample format, byte order:
+        - Gain per stage; AGC off?:
+        - Antenna, attenuator, filter:
+        - Duration and UTC start time:
+        - Rough location / system (region only, if known):
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else
+      description: A spectrum or waterfall screenshot is very helpful (images are fine, IQ files are not).
